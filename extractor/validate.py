@@ -4,11 +4,17 @@ gcc_banks.db (the figures manually read off the same PDFs and entered by
 hand in build_db.py). This is the honesty check for the whole exercise:
 does the parser actually agree with a human reader, field by field?
 """
-import json
 import sqlite3
+import sys
+from pathlib import Path
+
 import extractor
 
-DB_PATH = "/mnt/user-data/uploads/gcc_banks.db"
+HERE = Path(__file__).resolve().parent
+DB_PATH = HERE.parent / "gcc_banks.db"
+
+# Both sides are copied from the same filing, so they must agree exactly.
+TOLERANCE = 0.0005
 
 # DIB reports in AED'000 in its PDF; the DB stores everything in AED million.
 SCALE = {"EMIRATESNBD": 1, "ADCB": 1, "DIB": 1000}
@@ -40,9 +46,19 @@ def main():
     report_lines = []
 
     for ticker, path in FILES.items():
-        with open(path, encoding="utf-8") as f:
+        with open(HERE / path, encoding="utf-8") as f:
             text = f.read()
         extracted = extractor.extract_bank(ticker, text)
+        if ticker == "DIB":
+            note = extractor.extract_note_47(
+                (HERE / "raw_text/dib_note47.txt").read_text(encoding="utf-8"))
+            for fy in ("fy2025", "fy2024"):
+                extracted[fy].update(note[fy])
+        expected = len(extractor.BANK_FIELD_LABELS[ticker]) + (
+            len(extractor.NOTE_47_LABELS) if ticker == "DIB" else 0)
+        for fy in ("fy2025", "fy2024"):
+            if len(extracted[fy]) != expected:
+                sys.exit(f"{ticker} {fy}: extracted {len(extracted[fy])} of {expected} fields")
         scale = SCALE[ticker]
 
         report_lines.append(f"\n=== {ticker} ===")
@@ -56,7 +72,7 @@ def main():
                 cmp_extracted = abs(ex_scaled) if field in ABS_COMPARE_FIELDS else ex_scaled
                 cmp_db = abs(db_val) if field in ABS_COMPARE_FIELDS else db_val
                 total_checked += 1
-                if abs(cmp_extracted - cmp_db) < 0.6:
+                if abs(cmp_extracted - cmp_db) < TOLERANCE:
                     total_matched += 1
                     status = "MATCH"
                 else:
@@ -75,8 +91,10 @@ def main():
     )
     report = "\n".join(report_lines)
     print(report)
-    with open("validation_report.txt", "w") as f:
-        f.write(report)
+    with open(HERE / "validation_report.txt", "w", encoding="utf-8", newline="\n") as f:
+        f.write(report + "\n")
+    if total_matched != total_checked:
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

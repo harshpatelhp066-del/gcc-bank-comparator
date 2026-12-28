@@ -48,17 +48,25 @@
   FY2024 customer_deposits            extracted=    421,060.00  db=    421,060.00  [MATCH]
 
 === DIB ===
-  FY2025 total_operating_income       extracted=     23,826.77  db=     23,826.77  [MATCH]
+  FY2025 total_operating_income       extracted=     13,250.87  db=     13,250.87  [MATCH]
   FY2025 operating_expenses           extracted=     -3,762.77  db=      3,762.77  [MATCH]  (sign convention: PDF shows as a deduction, DB stores magnitude)
   FY2025 impairment_charge            extracted=       -485.45  db=        485.45  [MATCH]  (sign convention: PDF shows as a deduction, DB stores magnitude)
   FY2025 profit_before_tax            extracted=      9,002.65  db=      9,002.65  [MATCH]
   FY2025 net_profit                   extracted=      7,807.54  db=      7,807.54  [MATCH]
   FY2025 eps                          extracted=          0.98  db=          0.98  [MATCH]
-  FY2024 total_operating_income       extracted=     23,341.10  db=     23,341.10  [MATCH]
+  FY2025 total_assets                 extracted=    415,948.24  db=    415,948.24  [MATCH]
+  FY2025 total_equity                 extracted=     53,135.48  db=     53,135.48  [MATCH]
+  FY2025 loans_or_financing_net       extracted=    262,055.14  db=    262,055.14  [MATCH]
+  FY2025 customer_deposits            extracted=    320,184.42  db=    320,184.42  [MATCH]
+  FY2024 total_operating_income       extracted=     12,836.54  db=     12,836.54  [MATCH]
   FY2024 operating_expenses           extracted=     -3,424.80  db=      3,424.80  [MATCH]  (sign convention: PDF shows as a deduction, DB stores magnitude)
   FY2024 impairment_charge            extracted=       -406.81  db=        406.81  [MATCH]  (sign convention: PDF shows as a deduction, DB stores magnitude)
   FY2024 profit_before_tax            extracted=      9,004.92  db=      9,004.92  [MATCH]
   FY2024 net_profit                   extracted=      8,165.04  db=      8,165.04  [MATCH]
   FY2024 eps                          extracted=          1.04  db=          1.04  [MATCH]
+  FY2024 total_assets                 extracted=    344,686.82  db=    344,686.82  [MATCH]
+  FY2024 total_equity                 extracted=     52,852.88  db=     52,852.88  [MATCH]
+  FY2024 loans_or_financing_net       extracted=    212,426.75  db=    212,426.75  [MATCH]
+  FY2024 customer_deposits            extracted=    248,545.76  db=    248,545.76  [MATCH]
 
-=== SUMMARY: 56/56 extracted values matched the manually verified database (100.0%) ===
+=== SUMMARY: 64/64 extracted values matched the manually verified database (100.0%) ===

@@ -1,6 +1,14 @@
-import sqlite3, json, csv
+"""Single source of truth for the figures. Running this rebuilds gcc_banks.db,
+financials.csv and data.json, and embeds the data in docs/index.html and
+dashboard.html (an identical copy for opening offline)."""
+import csv
+import json
+import re
+import sqlite3
+from pathlib import Path
 
-conn = sqlite3.connect('gcc_banks.db')
+ROOT = Path(__file__).resolve().parent
+conn = sqlite3.connect(ROOT / "gcc_banks.db")
 cur = conn.cursor()
 
 cur.executescript('''
@@ -49,8 +57,12 @@ banks = [
 ]
 cur.executemany("INSERT INTO banks VALUES (?,?,?,?,?)", banks)
 
-# All figures in AED million unless noted. is_estimated=1 flags figures derived from
-# rounded press-release percentages rather than read directly off the audited statement line item.
+# All figures in AED million, read from the audited statements. is_estimated=1 would
+# flag a figure that was not; none are at present.
+# total_operating_income is net of interest expense and of depositors' and sukuk
+# holders' share of profit for every bank. DIB calls that line "Net income"; its
+# "Total income" line is gross and is not comparable with the other two.
+# loans_or_financing_net excludes investments in sukuk.
 rows = [
     # ticker, year, currency, unit, total_assets, total_liabilities, total_equity,
     # total_operating_income, operating_expenses, impairment_charge, profit_before_tax,
@@ -61,8 +73,8 @@ rows = [
     ("ADCB", 2025, "AED", "million", 773654, 684913, 88741, 22183, 6246, 3103, 12843, 11445, 1.45, 405967, 499775, 0),
     ("ADCB", 2024, "AED", "million", 652814, 577247, 75567, 19479, 6031, 2874, 10585, 9419, 1.17, 350638, 421060, 0),
 
-    ("DIB", 2025, "AED", "million", 416000, 362865, 53135, 23826.774, 3762.769, 485.446, 9002.654, 7807.542, 0.98, 353000, 320000, 1),
-    ("DIB", 2024, "AED", "million", 343800, 290947, 52853, 23341.102, 3424.803, 406.813, 9004.924, 8165.038, 1.04, 295000, 267000, 1),
+    ("DIB", 2025, "AED", "million", 415948.243, 362812.759, 53135.484, 13250.869, 3762.769, 485.446, 9002.654, 7807.542, 0.98, 262055.139, 320184.425, 0),
+    ("DIB", 2024, "AED", "million", 344686.818, 291833.939, 52852.879, 12836.540, 3424.803, 406.813, 9004.924, 8165.038, 1.04, 212426.748, 248545.755, 0),
 ]
 cur.executemany('''INSERT INTO financials
     (ticker, fiscal_year, currency, unit, total_assets, total_liabilities, total_equity,
@@ -72,9 +84,35 @@ cur.executemany('''INSERT INTO financials
 
 conn.commit()
 
-# Sanity check: DIB total_liabilities was derived (assets - equity), fix ADCB total_liabilities cross-check
-cur.execute("SELECT ticker, fiscal_year, total_assets, total_liabilities, total_equity, total_assets-total_liabilities-total_equity AS residual FROM financials")
-for r in cur.fetchall():
-    print(r)
+# Every balance sheet must balance (1 = rounding in filings reported in AED million).
+for ticker, year, residual in cur.execute(
+        "SELECT ticker, fiscal_year, total_assets-total_liabilities-total_equity FROM financials"):
+    if abs(residual) > 1:
+        raise SystemExit(f"{ticker} FY{year} does not balance: off by {residual:,.3f}")
+
+conn.row_factory = sqlite3.Row
+data = {
+    "banks": [dict(r) for r in conn.execute("SELECT * FROM banks ORDER BY rowid")],
+    "financials": [dict(r) for r in conn.execute("SELECT * FROM financials ORDER BY rowid")],
+}
+(ROOT / "data.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+with open(ROOT / "financials.csv", "w", encoding="utf-8", newline="") as f:
+    names = {b["ticker"]: b for b in data["banks"]}
+    fields = ["name", "exchange", *data["financials"][0]]
+    writer = csv.DictWriter(f, fields, lineterminator="\n")
+    writer.writeheader()
+    for row in data["financials"]:
+        bank = names[row["ticker"]]
+        writer.writerow({"name": bank["name"], "exchange": bank["exchange"], **row})
+
+page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+line = "const DATA = " + json.dumps(data) + ";"
+page, count = re.subn(r"^const DATA = .*;$", lambda _: line, page, flags=re.M)
+if count != 1:
+    raise SystemExit("docs/index.html: expected exactly one 'const DATA = ...;' line")
+for target in (ROOT / "docs" / "index.html", ROOT / "dashboard.html"):
+    target.write_text(page, encoding="utf-8", newline="\n")
 
 conn.close()
+print("Rebuilt gcc_banks.db, financials.csv, data.json, docs/index.html, dashboard.html")

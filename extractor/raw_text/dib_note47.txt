@@ -1,0 +1,102 @@
+Dubai Islamic Bank P.J.S.C.
+Notes to the consolidated financial statements
+for the year ended 31 December 2025
+85
+47 Financial risk management (continued)
+47.3 Liquidity risk and funding management (continued)
+47.3.3 Maturity analysis of assets and liabilities
+The table below summarises the maturity profile of the Group's assets and liabilities based on the carrying values.
+2025
+Less than
+3 months
+3 months
+to 1 year
+1 year to
+5 years
+Over 5
+years
+No
+maturity Total
+AED'000 AED'000 AED'000 AED'000 AED'000 AED'000
+Assets:
+Cash and balances with central
+banks 26,831,511 10,038,475 - - - 36,869,986
+Due from banks and financial
+institutions 4,645,870 733,657 7,376 - - 5,386,903
+Islamic financing and investing
+assets, net 22,952,735 31,431,261 126,183,057 81,488,086 - 262,055,139
+Investments in Sukuk 1,951,819 8,200,445 53,677,353 26,759,032 - 90,588,649
+Other investments measured at fair
+value - - - - 606,599 606,599
+Investments in associates and joint
+ventures - - - - 2,934,712 2,934,712
+Properties held for development
+and sale - - - - 1,117,731 1,117,731
+Investment properties - - - - 4,756,131 4,756,131
+Receivables and other assets 1,007,910 5,699,182 2,716,732 20,764 443,193 9,887,781
+Property and equipment - - - - 1,744,612 1,744,612
+-------------------- -------------------- ---------------------- ----------------------- -------------------- -------------------------
+Total assets 57,389,845 56,103,020 182,584,518 108,267,882 11,602,978 415,948,243
+======== ======== ======== ========= ======== ==========
+Liabilities and equity:
+Customers' deposits 203,236,260 102,318,500 14,394,700 234,965 - 320,184,425
+Due to banks and financial
+institutions 1,359,126 511,390 83,867 12,045 - 1,966,428
+Sukuk issued 4,774,901 3,673,000 16,528,546 94,229 - 25,070,676
+Payables and other liabilities 5,130,520 7,769,195 1,931,670 77,968 - 14,909,353
+Zakat payable 681,877 - - - - 681,877
+Equity - - - - 53,135,484 53,135,484
+----------------------- ----------------------- -------------------- -------------------- -------------------- ----------------------
+Total liabilities and equity 215,182,684 114,272,085 32,938,783 419,207 53,135,484 415,948,243
+========= ========= ======== ======== ======== =========
+
+Dubai Islamic Bank P.J.S.C.
+Notes to the consolidated financial statements
+for the year ended 31 December 2025
+86
+47 Financial risk management (continued)
+47.3 Liquidity risk and funding management (continued)
+47.3.3 Maturity analysis of assets and liabilities (continued)
+Less than 3
+months
+3 months
+to 1 year
+1 year to
+5 years
+Over 5
+years
+No
+maturity Total
+2024 AED'000 AED'000 AED'000 AED'000 AED'000 AED'000
+Assets:
+Cash and balances with central
+banks 26,700,468 - - - - 26,700,468
+Due from banks and financial
+institutions 5,642,110 - - - - 5,642,110
+Islamic financing and investing
+assets, net 24,797,629 24,253,350 93,302,232 70,073,537 - 212,426,748
+Investments in Sukuk 2,813,105 5,649,145 42,190,703 31,507,781 - 82,160,734
+Other investments measured at
+fair value - - - - 785,404 785,404
+Investments in associates and
+joint ventures - - - - 2,502,668 2,502,668
+Properties held for development
+and sale - - - - 988,138 988,138
+Investment properties - - - - 4,520,483 4,520,483
+Receivables and other assets 667,514 5,797,149 420,296 698 196,337 7,081,994
+Property and equipment - - - - 1,878,071 1,878,071
+-------------------- -------------------- ---------------------- -------------------- -------------------- -------------------------
+Total assets 60,620,826 35,699,644 135,913,231 101,582,016 10,871,101 344,686,818
+======== ======== ========= ======== ======== =========
+Liabilities and equity:
+Customers' deposits 146,600,042 74,702,840 26,952,257 290,616 - 248,545,755
+Due to banks and financial
+institutions 5,543,621 123,383 158,811 28,678 - 5,854,493
+Sukuk issued 2,754,750 - 21,304,398 95,249 - 24,154,397
+Payables and other liabilities 7,691,290 3,436,502 1,541,785 28,172 - 12,697,749
+Zakat payable - 581,545 - - - 581,545
+Equity - - - - 52,852,879 52,852,879
+----------------------- --------------------- -------------------- -------------------- -------------------- ----------------------
+Total liabilities and equity 162,589,703 78,844,270 49,957,251 442,715 52,852,879 344,686,818
+========= ======== ======== ======== ======== =========
+

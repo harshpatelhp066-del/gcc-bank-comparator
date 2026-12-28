@@ -1,6 +1,6 @@
 # GCC Bank Earnings Comparator
 
-**[Live dashboard](https://harshpatelhp066-del.github.io/gcc-bank-comparator/)** · SQLite + CSV + a PDF-to-structured-data extraction engine validated at **100% (56/56 fields)** against three real audited bank filings.
+**[Live comparator](https://harshpatelhp066-del.github.io/gcc-bank-comparator/)** · SQLite + CSV + JSON · a PDF-to-data extraction engine whose output matches the database exactly on **64 of 64 fields**.
 
 Pulls audited financial statements for three DFM/ADX-listed UAE banks out of
 individual PDF filings — the way they're actually published, since neither
@@ -12,10 +12,11 @@ which fields it can and can't extract yet.
 
 ## What's in here
 
-- **`dashboard.html`** — the comparator ([live version](https://harshpatelhp066-del.github.io/gcc-bank-comparator/)). Open it in any browser, no server
-  needed. Metric cards, YoY bar charts (total assets, net profit, ROE,
-  operating income growth), a full data table, and a source ledger linking
-  every number back to the filing it came from.
+- **`docs/index.html`** — the comparator ([live version](https://harshpatelhp066-del.github.io/gcc-bank-comparator/)).
+  Pick one of eight questions (who earns most on equity, who runs leanest, and so
+  on) to compare the banks, see the FY2025 scorecard, add another bank's figures
+  alongside, or download the data. No server or libraries needed.
+  `dashboard.html` is an identical copy.
 - **`extractor/`** — the automated PDF extraction engine. Regexes financial
   line items directly out of real filing text; validated field-by-field
   against the manually verified data below.
@@ -23,10 +24,10 @@ which fields it can and can't extract yet.
   holding the same data behind the dashboard.
 - **`financials.csv`** — flat export of the same data, for opening in Excel
   or re-importing elsewhere.
-- **`data.json`** — the raw data as JSON (this is what's embedded in the
-  dashboard).
-- **`build_db.py`** — the script that built the database. Re-run it if you
-  edit the source figures.
+- **`data.json`** — the same data as JSON.
+- **`build_db.py`** — the single source of truth. Running it rebuilds the
+  database, CSV and JSON, checks that every balance sheet balances, and embeds
+  the data in both HTML pages.
 
 ## Scope
 
@@ -47,26 +48,26 @@ are the cleanest, most defensible numbers available and are what's here.
 income, operating expenses, impairment charge, profit before tax, net
 profit, EPS, net loans/financing, customer deposits. All in AED million.
 
-## Data quality — read before using this anywhere formal
+## Data quality
 
-- **Emirates NBD and ADCB**: every figure was read directly off the audited
-  consolidated statement of financial position and income statement in the
-  linked PDF. No estimation.
-- **Dubai Islamic Bank**: the income-statement figures (income, expenses,
-  profit, EPS) are read directly from the audited PDF the same way. The
-  balance-sheet figures (total assets, liabilities, deposits, financing) are
-  **not** — DIB's balance-sheet page extracted with its rows and columns out
-  of order on this pass, the same kind of PDF-layout problem flagged earlier
-  for ADCB's RTL-sourced filings, just a different failure mode (jumbled
-  table flow rather than reversed text). Rather than guess at the scrambled
-  numbers, those cells use the rounded figures from DIB's own FY2025 results
-  press release instead, and are flagged `EST` in the table and dashboard.
-  **Spot-check these against the source PDF before using them for anything
-  beyond this demo** — see the To-do section below.
-- **DIB total liabilities** specifically is not from any source directly; it's
-  computed as `total assets − total equity` to keep the balance sheet
-  internally consistent, since the press release doesn't state it. Treat it
-  as the least reliable number in the dataset.
+Every figure comes from the audited FY2025 statements. None are estimates.
+
+- **Emirates NBD and ADCB**: read from the text of the statement of financial
+  position and income statement.
+- **Dubai Islamic Bank**: the income statement is text. The statement of
+  financial position (page 7) is a scanned image, so it was read by eye and
+  matched against note 47.3.3 (pages 85 and 86), which repeats the same carrying
+  values as text. Total liabilities appears only on the scanned page.
+
+**Corrections, December 2026.** Earlier versions used DIB's press release for its
+balance sheet, and its gross income line. In AED million:
+
+| DIB figure | Before | Now | Why |
+|---|---|---|---|
+| Operating income FY2025 / FY2024 | 23,827 / 23,341 | 13,251 / 12,837 | Was before depositors' and sukuk holders' share of profit; the other banks are shown after funding costs |
+| Net financing FY2025 / FY2024 | 353,000 / 295,000 | 262,055 / 212,427 | Was close to financing plus sukuk investments |
+| Customer deposits FY2025 / FY2024 | 320,000 / 267,000 | 320,184 / 248,546 | FY2024 did not match the filing |
+| Total assets FY2025 / FY2024 | 416,000 / 343,800 | 415,948 / 344,687 | Rounded |
 
 ## To verify any figure yourself
 
@@ -87,15 +88,12 @@ To add a quarter, a bank, or a metric:
 2. Pull the relevant figures by hand or by extracting the PDF text.
 3. Add a row in `build_db.py`'s `rows` list, or insert directly into
    `gcc_banks.db` with any SQLite client.
-4. Re-run `build_db.py` to regenerate `financials.csv` and `data.json`, then
-   re-embed `data.json` into `dashboard.html` (replace the `DATA = {...}`
-   line, or ask for that step to be redone).
+4. Re-run `python build_db.py`, then `python extractor/validate.py`.
 
 ## Known limitations / what's not done
 
 - No quarterly (non-cumulative) breakdown — see Scope above.
 - No USD convenience columns, even though ADCB's filing includes them.
-- DIB balance-sheet figures need the spot-check described above.
 - Only 3 banks / 1 sector — matches the "scope it small" advice from the
   planning thread, not a broader index.
 - Not investment research or advice — this is a portfolio/CV proof point,

@@ -9,7 +9,7 @@ GCC Bank Comparator, built to replace hand-copying with code.
 
 `extractor.py` takes raw text extracted from a bank's PDF filing and, using a
 per-bank label configuration (bank terminology genuinely differs — ADCB says
-"Operating income", DIB says "Total income" for the equivalent line), regexes
+"Operating income", DIB says "Net income" for the equivalent line), regexes
 out each financial statement line item as a `(FY2025, FY2024)` pair.
 
 `validate.py` then cross-checks every extracted value against
@@ -18,22 +18,15 @@ in this project — and reports a match/mismatch for each field.
 
 ## Results, run against the real PDFs
 
-**56 / 56 extracted values matched the manually verified database (100%)**,
-across all three banks, once the label config and regex were correct. See
-`validation_report.txt` for the full field-by-field diff.
+**64 / 64 extracted values match the database exactly**, across all three banks.
+See `validation_report.txt` for the field-by-field comparison. `validate.py` exits
+with an error if any value differs or any field is missing.
 
-Coverage isn't total, though, and that's disclosed rather than hidden:
-
-- **DIB's balance sheet (total assets, liabilities, financing, deposits)
-  isn't in this parser's output at all.** Page 7 of DIB's PDF has not
-  extracted as parseable text on any fetch attempt (3 tries, different
-  settings) — it isn't there to regex against. Those fields stay sourced
-  from DIB's press release, same as before, still flagged `is_estimated`.
-- **DIB's total equity** isn't extracted either — it lives inside a
-  multi-column statement-of-changes-in-equity table (10+ columns per row),
-  a genuinely different parsing problem from the simple "label: value value"
-  lines this regex approach handles. A real fix would need actual table
-  structure recovery, not a label regex.
+- **DIB's statement of financial position is a scanned image**, so there is no
+  text to extract. Total assets, equity, financing and deposits come from note
+  47.3.3 instead, which repeats the same carrying values as text.
+- **DIB's total liabilities** is only on the scanned page. It was read by eye and
+  is checked by `build_db.py`, which requires assets = liabilities + equity.
 
 ## Bugs found and fixed while building this — kept in, on purpose
 
@@ -53,6 +46,13 @@ actual fetched PDF text, all now fixed in `extractor.py`:
    `3,424,803` into `3,424` + `803` when the pattern needed two numbers but
    only one was actually present on the line. Fixed by requiring number
    tokens to start on a digit boundary, not mid-sequence.
+
+Two more were found in December 2026:
+
+4. **Wrong line chosen**: DIB's gross "Total income" was used, though the
+   equivalent of the other banks' operating income is "Net income".
+5. **Check too loose**: values passed if they were within 0.6, so an EPS of 3.71
+   would have matched 3.56. They must now agree exactly.
 
 ## One correction to an earlier claim in this project
 

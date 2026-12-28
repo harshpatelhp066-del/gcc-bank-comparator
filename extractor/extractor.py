@@ -78,11 +78,10 @@ BANK_FIELD_LABELS = {
         "customer_deposits": ("Deposits from customers", 2),
     },
     "DIB": {
-        # Balance-sheet fields intentionally absent: page 7 of DIB's PDF has
-        # never extracted as parseable text on any fetch attempt (3 tries,
-        # different token limits) -- see raw_text/dib.txt note. Nothing to
-        # regex-match against; those fields stay press-release-sourced.
-        "total_operating_income": ("Total income", 2),
+        # "Net income" is after depositors' share of profit, which matches the
+        # other banks' operating income. "Total income" is gross: not comparable.
+        # Balance-sheet fields come from NOTE_47_LABELS below.
+        "total_operating_income": ("Net income", 2),
         "operating_expenses": ("Total operating expenses", 2),
         "impairment_charge": ("Impairment charges, net", 2),
         "profit_before_tax": ("Profit for the year before income tax expense", 2),
@@ -90,6 +89,28 @@ BANK_FIELD_LABELS = {
         "eps": ("Basic and diluted earnings per share", 2),
     },
 }
+
+# DIB's statement of financial position is a scanned image, so it has no text.
+# Note 47.3.3 (maturity analysis) repeats the same carrying values as text: one
+# table per year, with the total in the last column.
+NOTE_47_LABELS = {
+    "total_assets": "Total assets",
+    "total_equity": "Equity",
+    "loans_or_financing_net": "Islamic financing and investing\nassets, net",
+    "customer_deposits": "Customers' deposits",
+}
+
+def extract_note_47(text: str) -> dict:
+    """Return {"fy2025": {...}, "fy2024": {...}} from the last column of each table."""
+    first, second = text.split("(continued)\nLess than 3", 1)
+    out = {}
+    for key, table in (("fy2025", first), ("fy2024", second)):
+        out[key] = {}
+        for field, label in NOTE_47_LABELS.items():
+            m = re.search(rf"(?m)^{re.escape(label)} ([-\d, ]+)$", table)
+            if m:
+                out[key][field] = parse_number(m.group(1).split()[-1])
+    return out
 
 def extract_bank(ticker: str, raw_text: str) -> dict:
     fields = BANK_FIELD_LABELS[ticker]
